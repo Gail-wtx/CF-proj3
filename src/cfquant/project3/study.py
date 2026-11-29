@@ -441,7 +441,7 @@ def _write_deliverable_markdowns(
 3. **逐日截面残差化诊断**：逐日用基准 A 对新因子 B 做截面 OLS 回归后，残差项的 Rank IC 均值为 `{resid['rank_ic_mean']}`，Newey-West HAC t 值为 `{resid['rank_ic_nw_t']}`（双侧 p = `{resid['rank_ic_nw_p']}`），区块重采样 95% 置信区间为 `[{resid['rank_ic_boot_ci_low']}, {resid['rank_ic_boot_ci_high']}]`。
 4. **Fama-MacBeth 截面回归**：同时放入 $z(A)$ 与 $z(B)$ 解释未来收益，新因子斜率均值 $\\bar{{\\beta}}_B =$ `{fm_b.get('mean')}`，Newey-West HAC t 值 = `{fm_b.get('nw_t')}`（p = `{fm_b.get('nw_p_two_sided')}`），区块重采样 p 值 = `{fm_b.get('boot_p_two_sided')}`。
 
-## 4. 三维度稳健性检验（时间子区间 + 成本情景 + 流动性分层与窗口敏感性）
+## 4. 四维度稳健性检验（时间子区间 + 成本情景 + 流动性分层与窗口敏感性）
 
 {rob_df.to_markdown(index=False)}
 

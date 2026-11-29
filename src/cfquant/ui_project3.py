@@ -39,7 +39,7 @@ def render(root: Path | str) -> None:
         st.warning("尚未生成 Project 3 证据产物。点击下方按钮可在当前数据集上立即运行完整流程。")
         if st.button("立即运行 Project 3（自动检测本地快照）", type="primary", key="p3_bootstrap_run"):
             from .project3.study import run_project3_study
-            with st.spinner("正在执行 Dev 筛选、Eval 公平对照、四重增量检验与三维度稳健性检验…"):
+            with st.spinner("正在执行 Dev 筛选、Eval 公平对照、四重增量检验与四维度稳健性检验…"):
                 summary = run_project3_study(root, mode="auto")
             st.success("Project 3 流程运行完成！")
             st.rerun()
@@ -60,7 +60,7 @@ def render(root: Path | str) -> None:
         )
 
     tab_card, tab_abc, tab_inc, tab_rob, tab_ledger = st.tabs(
-        ["假设卡与因子卡", "A / B / C 公平对照", "四重增量与统计修正", "三维度稳健性", "候选台账与运行"]
+        ["假设卡与因子卡", "A / B / C 公平对照", "四重增量与统计修正", "四维度稳健性", "候选台账与运行"]
     )
 
     with tab_card:
