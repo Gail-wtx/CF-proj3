@@ -1,0 +1,44 @@
+{
+  "baseline_A": {
+    "total_cells": 1273000,
+    "raw_valid_cells": 1242865,
+    "raw_coverage": 0.9763275726630007,
+    "processed_valid_cells": 1242865,
+    "processed_coverage": 0.9763275726630007,
+    "winsorized_cells": 139,
+    "mad_scale": 5.0,
+    "min_valid_cross_section": 30,
+    "insufficient_window_or_assets_days": 9,
+    "zero_variance_days": 0,
+    "sample_insufficient_dates": [
+      "2019-10-08",
+      "2019-10-09",
+      "2019-10-10",
+      "2019-10-11",
+      "2019-10-14"
+    ],
+    "sample_zero_var_dates": [],
+    "tie_handling": "rank(method='average') for Rank IC; deterministic asset-code tie-break in portfolio selection"
+  },
+  "primary_B": {
+    "total_cells": 1273000,
+    "raw_valid_cells": 1227931,
+    "raw_coverage": 0.9645962293794187,
+    "processed_valid_cells": 1227931,
+    "processed_coverage": 0.9645962293794187,
+    "winsorized_cells": 160,
+    "mad_scale": 5.0,
+    "min_valid_cross_section": 30,
+    "insufficient_window_or_assets_days": 20,
+    "zero_variance_days": 0,
+    "sample_insufficient_dates": [
+      "2019-10-08",
+      "2019-10-09",
+      "2019-10-10",
+      "2019-10-11",
+      "2019-10-14"
+    ],
+    "sample_zero_var_dates": [],
+    "tie_handling": "rank(method='average') for Rank IC; deterministic asset-code tie-break in portfolio selection"
+  }
+}

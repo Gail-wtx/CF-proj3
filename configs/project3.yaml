@@ -1,0 +1,43 @@
+schema: qingxu.project3.option3.v1
+study: "Project 3 方案三：基于 P2 CogAlpha 强基准的微观结构正交增量检验"
+
+data:
+  real_market: data/private/mainboard1000_20260918/data/processed/market.csv
+  real_calendar: data/private/mainboard1000_20260918/data/processed/calendar.csv
+  real_universe: "1000 只主板 A 股静态快照 (mainboard1000_20260918)"
+  sample_market: data/sample/market.csv
+  sample_calendar: data/sample/calendar.csv
+
+# 严格三段式课程口径：训练(Dev) 2020-22 / 验证(Eval) 2023-24 / 最终评估(P5保留期) 2025-01-01~2026-09-18（不调参）
+splits:
+  dev: ["2020-01-02", "2022-12-31"]
+  eval: ["2023-01-01", "2024-12-31"]
+  p5_holdout_start: "2025-01-01"
+  p5_holdout_end: "2026-09-18"
+  evaluate_frozen_holdout: true
+
+# 严格依据 2020-2022 训练期（Dev）筛选结果冻结；验证期与最终保留期均不调参
+frozen:
+  primary_id: p3_pv_divergence
+  variant_id: p3_downside_vol_asym
+  placebo_id: p3_pv_concordance_placebo
+
+protocol:
+  horizon: 10
+  rebalance_every: 10
+  real_holdings: 50
+  sample_holdings: 4
+  buy_cost: 0.0005
+  sell_cost: 0.0015
+  initial_cash: 1000000.0
+  mad_scale: 5.0
+  groups: 5
+  real_min_assets: 30
+  sample_min_assets: 6
+  n_boot: 600
+  seed: 202603
+  sensitivity_windows: [15, 20, 30]
+
+output:
+  evidence_dir: evidence/project3
+  reports_dir: reports/project3

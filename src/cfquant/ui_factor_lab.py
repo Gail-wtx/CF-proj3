@@ -48,12 +48,22 @@ def render(root):
     formulas,evidence,explanation,connection=st.tabs(['公式与研究方案','真实数据对照','持仓解释','模型辅助'])
     holding_record=None
     with formulas:
-        cards=_read(root/'evidence/research_v4/factor_cards.json',builtin_candidates())
+        from .project3.factors import P3_CANDIDATES
+        base_cards=_read(root/'evidence/research_v4/factor_cards.json',builtin_candidates())
+        existing_ids={c['id'] for c in base_cards}
+        p3_cards=[{'id':c.id,'label':f'[P3 · {c.family}] {c.label}','expression':c.dsl_equivalent,
+                   'hypothesis':f'{c.hypothesis}（窗口 {c.window} 日；可能失效：{c.failure_mode}）',
+                   'source':'Project 3 Option 3 microstructure candidate'}
+                  for c in P3_CANDIDATES if c.id not in existing_ids]
+        cards=p3_cards+base_cards
         ids=[c['id'] for c in cards]
         chosen=st.selectbox('因子公式',ids,format_func=lambda x:next(c['label'] for c in cards if c['id']==x),key='lab_factor')
         card=next(c for c in cards if c['id']==chosen)
         st.code(card['expression'],language='text');st.write(card.get('hypothesis',''))
-        st.caption('计算解释：只读取形成日及此前的数据；行业与市值中性化之后再进入研究组合。')
+        st.caption('计算解释：只读取形成日及此前的数据；P3 微观结构候选支持逐日 MAD 去极值、Z-score 标准化及与 P2 CogAlpha 基准的正交增量检验。')
+        p3_sum=_read(root/'evidence/project3/summary.json')
+        if p3_sum:
+            st.info(f"已接入 Project 3 方案三（{p3_sum['data_mode']} 模式）：主新因子 {p3_sum['frozen']['primary_id']}，P5 保留期严格锁死未触碰；完整 A/B/C 与四重增量检验请切换至左侧「因子创新 · P3」。")
         with st.expander('编写新的表达式',expanded=False):
             expr=st.text_input('白名单公式','-rolling_std(returns(close, 1), 20)',key='lab_expression')
             hypothesis=st.text_input('经济假设','低波动信号可能改善风险调整收益。',key='lab_hypothesis')

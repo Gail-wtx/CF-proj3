@@ -1,0 +1,65 @@
+{
+  "factor": "p3_pv_divergence",
+  "window": 3,
+  "audit_date": "2024-01-08",
+  "passed": true,
+  "max_abs_error": 2.220446049250313e-16,
+  "hand_calculation": {
+    "A": {
+      "window_returns": [
+        -0.052632,
+        0.1,
+        0.0
+      ],
+      "window_dlog_volume": [
+        0.223144,
+        -0.310155,
+        -0.04652
+      ],
+      "expected_raw_score": 0.9831521,
+      "computed_raw_score": 0.9831521
+    },
+    "B": {
+      "window_returns": [
+        0.05,
+        -0.02,
+        0.02
+      ],
+      "window_dlog_volume": [
+        0.167054,
+        -0.039221,
+        0.113329
+      ],
+      "expected_raw_score": -0.9824616,
+      "computed_raw_score": -0.9824616
+    },
+    "C": {
+      "window_returns": [
+        0.020408,
+        -0.03,
+        0.041237
+      ],
+      "window_dlog_volume": [
+        0.200671,
+        -0.146603,
+        0.233615
+      ],
+      "expected_raw_score": -0.97802348,
+      "computed_raw_score": -0.97802348
+    },
+    "D": {
+      "window_returns": [
+        -0.009804,
+        0.019802,
+        -0.009709
+      ],
+      "window_dlog_volume": [
+        -0.068993,
+        0.040005,
+        -0.029853
+      ],
+      "expected_raw_score": -0.93606863,
+      "computed_raw_score": -0.93606863
+    }
+  }
+}

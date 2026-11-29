@@ -1,6 +1,6 @@
 # 青序 · 量化研究工作台
 
-**平台 v2.4.0，保留年度 LightGBM 主线，新增两条独立 Project 2 复现路线。** 本地运行的 Python 研究平台：从行情、因子和策略，到成交核对、风险解释与实验记录。
+**平台 v2.4.0，保留年度 LightGBM 主线，新增两条独立 Project 2 复现路线与 Project 3 因子增量检验。** 本地运行的 Python 研究平台：从行情、因子和策略，到成交核对、风险解释与实验记录。
 
 Project 2 小组：12412408 胡博文、12410819 谢明飞、12410436 王天希。正式课程要求逐页对应见[要求与交付矩阵](docs/PROJECT2_REQUIREMENTS_MATRIX.md)，数据身份、离线评价、模型预算及命令见[Project 2 复现说明](docs/PROJECT2_REPRODUCIBILITY.md)。
 
@@ -10,6 +10,7 @@ Project 2 小组：12412408 胡博文、12410819 谢明飞、12410436 王天希�
 | --- | --- | --- |
 | RSRS 研报复现 | 研报复现 · P2 | 原图/表对照、公式与执行核验、单项差异诊断；原策略、固定75%仓位与15%波动目标同口径比较。 |
 | CogAlpha 论文复现 | 论文复现 · CogAlpha | 原例公式、因子谱系、真实模型提案及同候选预算的进化/新提案对照；当前为受限机制复现，不是原表精确数值复现。 |
+| Project 3 因子增量 | 因子创新 · P3 | 以 P2 CogAlpha `fixed16` 6 因子冻结基准为 A，检验 9 个受控微观结构候选的增量信息；A/B/C 对照、四重增量检验（相关、加入移除、残差化、Fama-MacBeth）、四维度稳健性与 P5 保留期一次性不调参评估。 |
 
 两条路线分别保存配置、证据、报告、Beamer、可编辑PPTX与讲稿，不合并研究结论，也不替换原V3默认策略。两者均为已观察历史的回溯研究；CogAlpha另有静态股票池与模型知识污染风险。页面不自动发起外部模型请求。CogAlpha提案阶段使用一个共享缓存与账本，50元是整项研究的费用上限，不是必须花完的金额；离线 `--stage evaluate` 不需要 API。
 
@@ -18,6 +19,19 @@ CogAlpha离线评价可从保存的已接受公式重建因子缓存，并按固
 三轮挖掘保留全部231槽位：197通过质量检查、34拒绝；236提案尝试加1次连通检查，共237次成功调用，保守估费1.312712元、未知预留0。本次离线评价使用保存公式完成，没有新增API调用。公开[审计器](scripts/audit_project2_cogalpha.py)提供 `--self-test` 和完成后的 `--final`；复跑示例默认写入独立 `runs/reproduction_cogalpha/`，不覆盖发布证据。
 
 **CogAlpha的预设主比较没有支持“进化更优”。** 在2025-01-02至2026-09-18、指定成本、LightGBM的三次重复中，evolved49相对同槽位预算fresh49的Rank IC全部下降，平均差值为−0.006788；年化收益差值有正有负，平均为−0.78个百分点。训练期去冗余扩展在2/3次重复中提高Rank IC，但年化收益仅1/3次提高，不能据此替换原主线。全部失败和未改善结果保留，详见[18项固定比较](evidence/project2_cogalpha/comparison.csv)和[完整90组绩效](evidence/project2_cogalpha/performance.csv)；三次重复不足以证明普遍优劣。
+
+## Project 3 · 微观结构正交增量（方案三）
+
+新提出的主因子 `p3_pv_divergence`（量价背离衰减，`-corr_w(r_t, diff(log(volume_t)))`，窗口 20 日）在 P2 CogAlpha `fixed16` 冻结 6 因子等权排名基准（方案 A）之外，是否提供独立于基准的增量预测与扣费净收益？开发筛选期 `2020-01-02`–`2022-12-31`、独立评估期 `2023-01-01`–`2024-12-31`、P5 最终保留期 `2025-01-01`–`2026-09-18` 严格三段式；信号形成于 $t$ 日收盘、$t+1$ 日开盘成交、涨跌停约束、买 5bp/卖 15bp、10 日调仓与 10 日标签。
+
+目前已发布证据（真实快照 `mainboard1000_20260918`，1000 只主板静态池）：
+
+- 评估期四重增量检验：逐日截面 Spearman 相关均值 `0.0946`；加入/移除 C−A 净收益差 `−47.4pp`、夏普差 `−0.140`（合成 C 未超过基准 A，按否定条件如实披露）；残差化 Rank IC `0.0259`（Newey-West t = `2.10`，p = `0.036`；区块重采样 p = `0.0283`）；Fama-MacBeth β_B 不显著（p = `0.453`）。
+- 稳健性四维度（时间子区间、成本 1/2/3 倍、流动性分层、窗口 15/20/30）；全部 9 个受控候选（含 1 变体、1 方向反例、5 个同域淘汰候选）的 White's Reality Check 校正 p = `0.005`、BH-FDR 台账见[候选清单](evidence/project3/candidate_ledger.md)。
+- P5 保留期一次性评估（冻结不调参，`p5_holdout_tuned = False`）：B 的 Rank IC `0.0306`（NW t = `2.49`，p = `0.013`），同期 A 为 `0.0270`。
+- 实现核验：小样本手算公式（4 只样本股，最大误差 `2.2e-16`）与防未来函数因果检查均通过，见 `evidence/project3/manual_check_audit.json`。
+
+复现命令与逐项验收对照见[Project 3 对照矩阵](docs/PROJECT3_REQUIREMENTS_MATRIX.md)。真实快照属于私有数据，不进入公开 Git；无快照时页面展示已发布证据，样本模式冒烟可用 `data/sample/` 跑通完整代码路径。
 
 ## 保留的 v2.3.0 平台研究
 
@@ -81,12 +95,15 @@ py -3.12 -m venv .venv
 
 P2两个页面同样可无Token浏览已发布证据；RSRS本地重放需要`data/private/project2_rsrs`，CogAlpha完整离线评价需要原私有快照和完整提案记录，因子缓存可由保存公式重建。公开仓库不含原始授权行情与密钥。P2正式CLI是`scripts/run_project2_rsrs.py`、`scripts/run_project2_cogalpha.py`；历史`projects/project2_rsrs/`保留作旧实现核对，不能把其中预研说明当成本轮正式协议。
 
+P3的完整研究流程可离线重跑：真实快照存在时 `python scripts/run_project3.py --mode real`（自动检测 `data/private/mainboard1000_20260918/`）；否则 `--mode sample` 用仓库内样本跑通全流程。研究产出写入 `evidence/project3/` 与 `reports/project3/`。`factors_long_eval.csv`（约 153MB、242 万行）超 GitHub 单文件上限，未提交，可用 `--mode real` 重跑再生；其余证据、图表与台账均已入库。
+
 日期筛选是原有持仓路径的切片，包含所选首日收益；“回测实验”才是在指定日期重新启动。现金比例工具是静态分配的算术情景，不再平衡，也不重新模拟资金规模对费用和容量的影响。
 
 ## 最新提交材料
 
 - Project 2 · RSRS：[报告](reports/project2_rsrs/CF2026_Project2_Report.pdf)、[Beamer](reports/project2_rsrs/CF2026_Project2_Beamer.pdf)、[可编辑PPTX](reports/project2_rsrs/CF2026_Project2_Presentation.pptx)、[讲稿](reports/project2_rsrs/CF2026_Project2_Speaker_Script.pdf)；[逐页讲稿](docs/PROJECT2_PRESENTATION_SCRIPT.md)与[正式证据](evidence/project2_rsrs)。
 - Project 2 · CogAlpha：[16页报告](reports/project2_cogalpha/CF2026_Project2_CogAlpha_Report.pdf)、[16页Beamer](reports/project2_cogalpha/CF2026_Project2_CogAlpha_Beamer.pdf)、[16页可编辑PPTX](reports/project2_cogalpha/CF2026_Project2_CogAlpha_Presentation.pptx)、[8页讲稿](reports/project2_cogalpha/CF2026_Project2_CogAlpha_Speaker_Script.pdf)；[独立证据](evidence/project2_cogalpha)已完成，四件材料全部完成编译/结构核验和全页视觉检查；浏览器验收已通过，正式发布审计六部分全部通过。
+- Project 3 · 因子增量：[假设卡与因子卡](evidence/project3/hypothesis_and_factor_card.md)、[研究报告](evidence/project3/project3_report.md)（与 `reports/project3/` 内容一致）、[候选与淘汰台账](evidence/project3/candidate_ledger.md)、[A/B/C 对照](evidence/project3/abc_comparison.csv)、[四重增量检验](evidence/project3/incremental_tests.json)、[稳健性四维度](evidence/project3/robustness_summary.csv)、[图表](evidence/project3/charts)；[逐项验收对照](docs/PROJECT3_REQUIREMENTS_MATRIX.md)。
 - PPTX可以直接编辑；从源码重建PPTX另需artifact工具运行环境。报告、Beamer、讲稿的TeX及配图可在XeLaTeX/CTeX环境中独立编译，详见[P2材料复现条件](docs/PROJECT2_REPRODUCIBILITY.md)。
 - 以下v2.3.0及更早材料为保留的历史平台交付：
 - v2.3.0：[最终报告](reports/platform_v230/CF2026_V230_Final_Report.pdf)、[Beamer](reports/platform_v230/CF2026_V230_Beamer.pdf)、[可编辑PPTX](reports/platform_v230/CF2026_V230_Presentation.pptx)、[演讲稿](reports/platform_v230/CF2026_V230_Speaker_Script.pdf)；均保留源码。
